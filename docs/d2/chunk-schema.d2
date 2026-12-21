@@ -1,0 +1,94 @@
+# SCP RAG - document / chunk data model
+# Render:  d2 docs/d2/chunk-schema.d2  ->  out.svg
+
+direction: right
+
+entry: "SCP Entry\n(e.g. SCP-002)" {
+  shape: document
+  style.fill: "#e0f2fe"
+  style.stroke: "#0284c7"
+
+  e_id: "scp_id: str\n'002'"
+  e_title: "title: str\n'The \"Living\" Room'"
+  e_class: "object_class: str\n'Euclid'"
+  e_url: "url: str"
+  e_words: "word_count: int"
+}
+
+parent: "Parent  =  one wiki section\n(LLM context unit)" {
+  shape: document
+  style.fill: "#fef3c7"
+  style.stroke: "#d97706"
+
+  p_id: "parent_id: str\n'scp-002::containment'"
+  p_name: "section: str\n'Special Containment Procedures'"
+  p_text: "text: str  (full section, <=350w)"
+  p_scp: "scp_id: str  (FK)"
+  p_wc: "word_count: int"
+}
+
+child: "Child chunk  =  retrieval unit\n(embedded + scored)" {
+  shape: document
+  style.fill: "#ede9fe"
+  style.stroke: "#7c3aed"
+
+  c_id: "chunk_id: str"
+  c_text: "embed_text: str\n'<header>\\n<body>'"
+  c_body: "body: str  (~250w, 50w overlap)"
+  c_hdr: "header: str\n'SCP-002 - The \"Living\" Room |\nObject Class: Euclid | Special Containment Procedures'"
+  c_parent: "parent_id: str  (FK)"
+  c_scp: "scp_id: str"
+  c_start: "start_word: int\n(traceability back to parent)"
+}
+
+embedding: "Embedding\nNomic v1.5" {
+  shape: cylinder
+  style.fill: "#dcfce7"
+  style.stroke: "#16a34a"
+
+  e_vec: "vector: float[768]\nL2-normalised"
+  e_prefix: "prefix: 'search_document:'"
+  e_model: "model: nomic-embed-text-v1.5"
+}
+
+bm25: "BM25 posting" {
+  shape: cylinder
+  style.fill: "#dcfce7"
+  style.stroke: "#16a34a"
+
+  b_terms: "tokens: list[str]\n'scp-173' kept whole,\n'scp' + '173' also indexed"
+  b_df: "df / tf per chunk"
+  b_chunk: "chunk_ids: list[str]"
+}
+
+# ---- relationships ----
+entry -> parent: "1 : N\nsplits into sections"
+parent -> child: "1 : N\n~250w children, 50w stride"
+child -> embedding: "1 : 1\nembedded once, cached"
+child -> bm25: "1 : 1\ntokenised"
+
+# ---- query-time views ----
+query: "Query" {
+  shape: hexagon
+  style.fill: "#fce7f3"
+  style.stroke: "#db2777"
+
+  q_text: "question: str"
+  q_prefix: "prefix: 'search_query:'"
+}
+
+hits: "Retrieved set" {
+  shape: rectangle
+  style.fill: "#e2e8f0"
+  style.stroke: "#475569"
+
+  h_child: "top 12 child chunks\n(RRF fused)"
+  h_parent: "top 3 parent sections\n(deduped by parent_id)"
+  h_ctx: "context string\n'[<header>]\\n<parent body>'"
+}
+
+query -> embedding: "embed once\n~1-2s"
+embedding -> hits: "FAISS cosine\ntop 50"
+bm25 -> hits: "BM25 top 50"
+hits -> h_parent
+parent -> h_ctx

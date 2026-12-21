@@ -1,0 +1,204 @@
+# SCP Foundation RAG - end-to-end naive RAG pipeline
+# Render:  d2 docs/d2/pipeline.d2  ->  out.svg
+#   or:  d2 --layout=elk docs/d2/pipeline.d2 docs/d2/pipeline.svg
+
+direction: down
+
+# ------------------------------------------------------------------
+# Phase 1 : ingest (offline, one-off, ~4h on CPU, resumable)
+# ------------------------------------------------------------------
+ingest: "PHASE 1  -  INGEST  (offline, resumable)" {
+  style.fill: "#f8fafc"
+  style.stroke: "#94a3b8"
+  style.stroke-width: 2
+  direction: right
+
+  index: "scp-series index page\nscp-wiki.wikidot.com/scp-series" {
+    shape: cylinder
+    style.fill: "#e0f2fe"
+    style.stroke: "#0284c7"
+  }
+
+  scrape: "Scraper\nrequests + 1 req/s + backoff\nraw HTML cache" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  raw: "data/raw/scp-NNN.html\nresumable cache" {
+    shape: page
+    style.fill: "#e2e8f0"
+    style.stroke: "#475569"
+  }
+
+  parse: "Parser\nstrip noise (rating, footnotes,\nlicence, cross-ref chrome)\nsplit into named sections" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  txt: "data/scp/scp-NNN.txt\n## Section blocks\n+ manifest.json" {
+    shape: document
+    style.fill: "#e2e8f0"
+    style.stroke: "#475569"
+  }
+
+  chunk: "Chunker  (small-to-big)\nparent = section (<=350w)\nchild  = ~250w, 50w overlap\nheader = id | title | section" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  embed: "Embedder\nNomic v1.5 via LM Studio\nprefix: search_document:" {
+    shape: hexagon
+    style.fill: "#ede9fe"
+    style.stroke: "#7c3aed"
+  }
+
+  faiss: "FAISS\nIndexFlatIP, 768-d, L2-normalised\n= cosine" {
+    shape: cylinder
+    style.fill: "#dcfce7"
+    style.stroke: "#16a34a"
+  }
+
+  bm25: "BM25 index\nOkapi over child chunks\nkeeps scp-173 intact" {
+    shape: cylinder
+    style.fill: "#dcfce7"
+    style.stroke: "#16a34a"
+  }
+
+  index -> scrape: "filter /scp-\\d{3}"
+  scrape -> raw: "GET (cached)"
+  raw -> parse
+  parse -> txt
+  txt -> chunk
+  chunk -> embed: "child chunks"
+  chunk -> bm25: "child chunks"
+  embed -> faiss: "vectors"
+}
+
+# ------------------------------------------------------------------
+# Phase 2 : query (online, per question)
+# ------------------------------------------------------------------
+query: "PHASE 2  -  QUERY  (per question)" {
+  style.fill: "#f8fafc"
+  style.stroke: "#94a3b8"
+  style.stroke-width: 2
+  direction: down
+
+  q: "User question" {
+    shape: hexagon
+    style.fill: "#fce7f3"
+    style.stroke: "#db2777"
+  }
+
+  fastpath: "Fast path\n/scp-\\d+/ in question?\n-> fetch that entry directly" {
+    shape: diamond
+    style.fill: "#f1f5f9"
+    style.stroke: "#64748b"
+  }
+
+  qemb: "Embed query\nNomic + prefix: search_query:" {
+    shape: hexagon
+    style.fill: "#ede9fe"
+    style.stroke: "#7c3aed"
+  }
+
+  vsearch: "Vector search\nFAISS cosine, top 50" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  lsearch: "Lexical search\nBM25, top 50" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  rrf: "Fusion  -  RRF\nscore = SUM 1/(60 + rank)\ntop 12 child chunks" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  parents: "Map to parents, dedupe\nkeep top 3 sections" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  ctx: "Context\n[SCP-002 - The Living Room | Containment]\n..." {
+    shape: document
+    style.fill: "#e2e8f0"
+    style.stroke: "#475569"
+  }
+
+  prompt: "Prompt\nanswer only from context\ncite SCP id + section\nsay I don't know if absent" {
+    shape: document
+    style.fill: "#fee2e2"
+    style.stroke: "#dc2626"
+  }
+
+  llm: "LLM\nqwen3.5-2b  Q4_K_M\nctx 8192, temp 0\nmax_tokens 1024, streamed\n~410 thinking tokens first" {
+    shape: hexagon
+    style.fill: "#ede9fe"
+    style.stroke: "#7c3aed"
+  }
+
+  answer: "Answer + citations\n(streamed)" {
+    shape: document
+    style.fill: "#dcfce7"
+    style.stroke: "#16a34a"
+  }
+
+  q -> fastpath
+  fastpath -> qemb: "no"
+  fastpath -> parents: "yes (skip retrieval)"
+  qemb -> vsearch
+  qemb -> lsearch
+  vsearch -> rrf
+  lsearch -> rrf
+  rrf -> parents
+  parents -> ctx
+  ctx -> prompt
+  prompt -> llm
+  llm -> answer
+}
+
+# ------------------------------------------------------------------
+# Phase 3 : evaluation (offline, drives the tuning)
+# ------------------------------------------------------------------
+eval: "PHASE 3  -  EVAL  (offline)" {
+  style.fill: "#f8fafc"
+  style.stroke: "#94a3b8"
+  direction: down
+
+  evalset: "data/eval/eval_questions.jsonl\n~50 labelled questions\n(expected SCP + section)" {
+    shape: document
+    style.fill: "#e2e8f0"
+    style.stroke: "#475569"
+  }
+
+  metrics: "Metrics\nrecall@parents, MRR,\nanswer correctness,\nabstention rate" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  tune: "Tune\nchild size, overlap, k, RRF k,\nsimilarity floor (optional)" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+  }
+
+  evalset -> metrics
+  metrics -> tune
+}
+
+# cross-phase edges
+ingest.faiss -> query.vsearch: "loaded at startup"
+ingest.bm25 -> query.lsearch: "loaded at startup"
+ingest.txt -> query.fastpath: "manifest lookup"
+eval.metrics -> ingest.chunk: "config feedback"
+eval.tune -> query.rrf: "config feedback"
