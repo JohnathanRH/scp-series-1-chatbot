@@ -3,4 +3,18 @@ langchain-community
 langchain-openai
 langchain-text-splitters
 faiss-cpu
+numpy
 python-dotenv
+requests
+rank-bm25
+
+# Tests only:  python -m pytest tests/
+pytest
+
+# Evaluation only (scripts/run_ragas.py):  pip install ragas instructor
+# The RAGAS judge is Gemini, reached over plain HTTPS with requests (already
+# a dependency above), so no extra SDK is needed - but it does need
+# GEMINI_API_KEY in .env. `requests` is only used by the judge; the rest of
+# the pipeline never calls out.
+ragas>=0.4,<0.5
+instructor>=1.7

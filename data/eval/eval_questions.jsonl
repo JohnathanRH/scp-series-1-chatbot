@@ -1,0 +1,53 @@
+{"q": "What is SCP-173?", "expect_scp": "SCP-173", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["concrete"]}
+{"q": "Tell me about SCP-002, the living room.", "expect_scp": "SCP-002", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["euclid"]}
+{"q": "Describe SCP-096.", "expect_scp": "SCP-096", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["shy"]}
+{"q": "What is SCP-049?", "expect_scp": "SCP-049", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["plague doctor"]}
+{"q": "Give me information on SCP-682.", "expect_scp": "SCP-682", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["keter"]}
+{"q": "What is SCP-999?", "expect_scp": "SCP-999", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["tickle"]}
+{"q": "Tell me about SCP-914.", "expect_scp": "SCP-914", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["clock"]}
+{"q": "What is SCP-055?", "expect_scp": "SCP-055", "expect_sections": ["description"], "type": "id_lookup"}
+{"q": "Describe SCP-343.", "expect_scp": "SCP-343", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["safe"]}
+{"q": "Describe SCP-426.", "expect_scp": "SCP-426", "expect_sections": ["description"], "type": "id_lookup", "expect_keywords": ["toaster"]}
+{"q": "How is SCP-002 contained?", "expect_scp": "SCP-002", "expect_sections": ["containment"], "type": "containment", "expect_keywords": ["power supply"]}
+{"q": "What are the containment procedures for SCP-173?", "expect_scp": "SCP-173", "expect_sections": ["containment"], "type": "containment", "expect_keywords": ["eye contact"]}
+{"q": "How must SCP-096 be handled?", "expect_scp": "SCP-096", "expect_sections": ["containment"], "type": "containment"}
+{"q": "How is SCP-682 stored and contained?", "expect_scp": "SCP-682", "expect_sections": ["containment"], "type": "containment"}
+{"q": "What are the containment procedures for SCP-049?", "expect_scp": "SCP-049", "expect_sections": ["containment"], "type": "containment"}
+{"q": "How is SCP-999 contained?", "expect_scp": "SCP-999", "expect_sections": ["containment"], "type": "containment"}
+{"q": "How does the Foundation handle SCP-914?", "expect_scp": "SCP-914", "expect_sections": ["containment"], "type": "containment"}
+{"q": "What are the containment procedures for SCP-106?", "expect_scp": "SCP-106", "expect_sections": ["containment"], "type": "containment"}
+{"q": "How is SCP-055 contained?", "expect_scp": "SCP-055", "expect_sections": ["containment"], "type": "containment"}
+{"q": "How is SCP-100 contained?", "expect_scp": "SCP-100", "expect_sections": ["containment"], "type": "containment"}
+{"q": "Describe the McConkey case, SCP-426.", "expect_scp": "SCP-426", "expect_sections": ["description"], "type": "description"}
+{"q": "Describe SCP-122.", "expect_scp": "SCP-122", "expect_sections": ["description"], "type": "description"}
+{"q": "What is SCP-354?", "expect_scp": "SCP-354", "expect_sections": ["description"], "type": "description"}
+{"q": "Describe SCP-014.", "expect_scp": "SCP-014", "expect_sections": ["description"], "type": "description"}
+{"q": "What is SCP-055 about?", "expect_scp": "SCP-055", "expect_sections": ["description"], "type": "description"}
+{"q": "What does SCP-106 look like?", "expect_scp": "SCP-106", "expect_sections": ["description"], "type": "description"}
+{"q": "What is the object class of SCP-002?", "expect_scp": "SCP-002", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["euclid"]}
+{"q": "What is the object class of SCP-096?", "expect_scp": "SCP-096", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["euclid"]}
+{"q": "Is SCP-999 Safe, Euclid or Keter?", "expect_scp": "SCP-999", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["safe"]}
+{"q": "What object class does SCP-682 have?", "expect_scp": "SCP-682", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["keter"]}
+{"q": "What is the object class of SCP-055?", "expect_scp": "SCP-055", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["keter"]}
+{"q": "What object class is SCP-343?", "expect_scp": "SCP-343", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["safe"]}
+{"q": "What is the object class of SCP-049?", "expect_scp": "SCP-049", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["euclid"]}
+{"q": "What object class does SCP-914 have?", "expect_scp": "SCP-914", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["safe"]}
+{"q": "What is the object class of SCP-122?", "expect_scp": "SCP-122", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["thaumiel"]}
+{"q": "What is the object class of SCP-106?", "expect_scp": "SCP-106", "expect_sections": ["object class"], "type": "object_class", "expect_keywords": ["keter"]}
+{"q": "What did the Mulhausen Report say about SCP-002?", "expect_scp": "SCP-002", "expect_sections": ["description"], "type": "addendum"}
+{"q": "What is the update to SCP-055's containment procedures?", "expect_scp": "SCP-055", "expect_sections": ["addendum"], "type": "addendum"}
+{"q": "What happened during the incident involving SCP-096 in 2019?", "expect_scp": "SCP-096", "expect_sections": ["description"], "type": "addendum"}
+{"q": "What was added in the addendum to SCP-100?", "expect_scp": "SCP-100", "expect_sections": ["addendum"], "type": "addendum"}
+{"q": "What was recorded in the addendum of SCP-914?", "expect_scp": "SCP-914", "expect_sections": ["addendum"], "type": "addendum"}
+{"q": "Which entry describes a concrete statue: SCP-173 or SCP-096?", "expect_scp": "SCP-173", "also_expect": ["SCP-096"], "expect_sections": ["description"], "type": "cross_entry"}
+{"q": "Between SCP-049 and SCP-682, which one infects humans with a disease?", "expect_scp": "SCP-049", "also_expect": ["SCP-682"], "expect_sections": ["description"], "type": "cross_entry"}
+{"q": "Compare the object classes of SCP-002 and SCP-096.", "expect_scp": "SCP-002", "also_expect": ["SCP-096"], "expect_sections": ["object class"], "type": "cross_entry"}
+{"q": "Who won the 2022 FIFA World Cup?", "expect_scp": null, "type": "out_of_corpus"}
+{"q": "What is the capital of Australia?", "expect_scp": null, "type": "out_of_corpus"}
+{"q": "How do I bake sourdough bread?", "expect_scp": null, "type": "out_of_corpus"}
+{"q": "What is SCP-3008?", "expect_scp": null, "type": "out_of_series"}
+{"q": "What does SCP-1048 do?", "expect_scp": null, "type": "out_of_series"}
+{"q": "What is SCP-1499?", "expect_scp": null, "type": "out_of_series"}
+{"q": "What does SCP-2317 look like?", "expect_scp": null, "type": "out_of_series"}
+{"q": "How is SCP-3999 contained?", "expect_scp": null, "type": "out_of_series"}
+{"q": "What is SCP-400-J?", "expect_scp": null, "type": "out_of_series"}

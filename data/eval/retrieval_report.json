@@ -1,0 +1,1146 @@
+{
+ "metrics": {
+  "questions": 53,
+  "scored": 44,
+  "recall_at_parents": 1.0,
+  "mrr": 1.0,
+  "section_recall": 1.0,
+  "recall_by_type": {
+   "addendum": 1.0,
+   "containment": 1.0,
+   "cross_entry": 1.0,
+   "description": 1.0,
+   "id_lookup": 1.0,
+   "object_class": 1.0
+  }
+ },
+ "questions": [
+  {
+   "q": "What is SCP-173?",
+   "type": "id_lookup",
+   "expected": "SCP-173",
+   "retrieved": [
+    "SCP-173",
+    "SCP-173"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description",
+    "Special Containment Procedures"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Tell me about SCP-002, the living room.",
+   "type": "id_lookup",
+   "expected": "SCP-002",
+   "retrieved": [
+    "SCP-002",
+    "SCP-002",
+    "SCP-002"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Describe SCP-096.",
+   "type": "id_lookup",
+   "expected": "SCP-096",
+   "retrieved": [
+    "SCP-096",
+    "SCP-096",
+    "SCP-096"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "What is SCP-049?",
+   "type": "id_lookup",
+   "expected": "SCP-049",
+   "retrieved": [
+    "SCP-049",
+    "SCP-049",
+    "SCP-049"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Temporary Containment Procedure Update"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Give me information on SCP-682.",
+   "type": "id_lookup",
+   "expected": "SCP-682",
+   "retrieved": [
+    "SCP-682",
+    "SCP-682",
+    "SCP-682"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description",
+    "Special Containment Procedures",
+    "Addendum 682-B"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "What is SCP-999?",
+   "type": "id_lookup",
+   "expected": "SCP-999",
+   "retrieved": [
+    "SCP-999",
+    "SCP-999",
+    "SCP-999"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Addendum SCP-999-A"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "Tell me about SCP-914.",
+   "type": "id_lookup",
+   "expected": "SCP-914",
+   "retrieved": [
+    "SCP-914",
+    "SCP-914",
+    "SCP-914"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description",
+    "Special Containment Procedures",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "What is SCP-055?",
+   "type": "id_lookup",
+   "expected": "SCP-055",
+   "retrieved": [
+    "SCP-055",
+    "SCP-055",
+    "SCP-055"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Addendum A (part 1)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "Describe SCP-343.",
+   "type": "id_lookup",
+   "expected": "SCP-343",
+   "retrieved": [
+    "SCP-343",
+    "SCP-343",
+    "SCP-343"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "Describe SCP-426.",
+   "type": "id_lookup",
+   "expected": "SCP-426",
+   "retrieved": [
+    "SCP-426",
+    "SCP-426",
+    "SCP-426"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description",
+    "Special Containment Procedures",
+    "Experiment Log 426-1"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "How is SCP-002 contained?",
+   "type": "containment",
+   "expected": "SCP-002",
+   "retrieved": [
+    "SCP-002",
+    "SCP-002",
+    "SCP-002"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Description (part 1)",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "What are the containment procedures for SCP-173?",
+   "type": "containment",
+   "expected": "SCP-173",
+   "retrieved": [
+    "SCP-173",
+    "SCP-173"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Description"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "How must SCP-096 be handled?",
+   "type": "containment",
+   "expected": "SCP-096",
+   "retrieved": [
+    "SCP-096",
+    "SCP-096",
+    "SCP-096"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "How is SCP-682 stored and contained?",
+   "type": "containment",
+   "expected": "SCP-682",
+   "retrieved": [
+    "SCP-682",
+    "SCP-682",
+    "SCP-682"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Description",
+    "Addendum 682-B"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "What are the containment procedures for SCP-049?",
+   "type": "containment",
+   "expected": "SCP-049",
+   "retrieved": [
+    "SCP-049",
+    "SCP-049",
+    "SCP-049"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Temporary Containment Procedure Update",
+    "Description (part 1)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "How is SCP-999 contained?",
+   "type": "containment",
+   "expected": "SCP-999",
+   "retrieved": [
+    "SCP-999",
+    "SCP-999",
+    "SCP-999"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Description (part 1)",
+    "Addendum SCP-999-A"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "How does the Foundation handle SCP-914?",
+   "type": "containment",
+   "expected": "SCP-914",
+   "retrieved": [
+    "SCP-914",
+    "SCP-914",
+    "SCP-914"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Description",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "What are the containment procedures for SCP-106?",
+   "type": "containment",
+   "expected": "SCP-106",
+   "retrieved": [
+    "SCP-106",
+    "SCP-106",
+    "SCP-106"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures (part 1)",
+    "Description",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "How is SCP-055 contained?",
+   "type": "containment",
+   "expected": "SCP-055",
+   "retrieved": [
+    "SCP-055",
+    "SCP-055",
+    "SCP-055"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Description (part 1)",
+    "Addendum A (part 1)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "How is SCP-100 contained?",
+   "type": "containment",
+   "expected": "SCP-100",
+   "retrieved": [
+    "SCP-100",
+    "SCP-100",
+    "SCP-100"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Description (part 1)",
+    "Addendum 100-A"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Describe the McConkey case, SCP-426.",
+   "type": "description",
+   "expected": "SCP-426",
+   "retrieved": [
+    "SCP-426",
+    "SCP-426",
+    "SCP-426"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description",
+    "Special Containment Procedures",
+    "Experiment Log 426-1"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Describe SCP-122.",
+   "type": "description",
+   "expected": "SCP-122",
+   "retrieved": [
+    "SCP-122",
+    "SCP-122",
+    "SCP-122"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Thaumiel"
+  },
+  {
+   "q": "What is SCP-354?",
+   "type": "description",
+   "expected": "SCP-354",
+   "retrieved": [
+    "SCP-354",
+    "SCP-354",
+    "SCP-354"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "Describe SCP-014.",
+   "type": "description",
+   "expected": "SCP-014",
+   "retrieved": [
+    "SCP-014",
+    "SCP-014",
+    "SCP-014"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description",
+    "Special Containment Procedures",
+    "Addendum"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "What is SCP-055 about?",
+   "type": "description",
+   "expected": "SCP-055",
+   "retrieved": [
+    "SCP-055",
+    "SCP-055",
+    "SCP-055"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Addendum A (part 1)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "What does SCP-106 look like?",
+   "type": "description",
+   "expected": "SCP-106",
+   "retrieved": [
+    "SCP-106",
+    "SCP-106",
+    "SCP-106"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description",
+    "Special Containment Procedures (part 1)",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "What is the object class of SCP-002?",
+   "type": "object_class",
+   "expected": "SCP-002",
+   "retrieved": [
+    "SCP-002",
+    "SCP-002",
+    "SCP-002",
+    "SCP-002"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "What is the object class of SCP-096?",
+   "type": "object_class",
+   "expected": "SCP-096",
+   "retrieved": [
+    "SCP-096",
+    "SCP-096",
+    "SCP-096",
+    "SCP-096"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Is SCP-999 Safe, Euclid or Keter?",
+   "type": "object_class",
+   "expected": "SCP-999",
+   "retrieved": [
+    "SCP-999",
+    "SCP-999",
+    "SCP-999"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Addendum SCP-999-B (part 1)"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "What object class does SCP-682 have?",
+   "type": "object_class",
+   "expected": "SCP-682",
+   "retrieved": [
+    "SCP-682",
+    "SCP-682",
+    "SCP-682",
+    "SCP-682"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description",
+    "Special Containment Procedures",
+    "Addendum 682-E"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "What is the object class of SCP-055?",
+   "type": "object_class",
+   "expected": "SCP-055",
+   "retrieved": [
+    "SCP-055",
+    "SCP-055",
+    "SCP-055",
+    "SCP-055"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Addendum A (part 1)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "What object class is SCP-343?",
+   "type": "object_class",
+   "expected": "SCP-343",
+   "retrieved": [
+    "SCP-343",
+    "SCP-343",
+    "SCP-343",
+    "SCP-343"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "What is the object class of SCP-049?",
+   "type": "object_class",
+   "expected": "SCP-049",
+   "retrieved": [
+    "SCP-049",
+    "SCP-049",
+    "SCP-049",
+    "SCP-049"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Temporary Containment Procedure Update"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "What object class does SCP-914 have?",
+   "type": "object_class",
+   "expected": "SCP-914",
+   "retrieved": [
+    "SCP-914",
+    "SCP-914",
+    "SCP-914",
+    "SCP-914"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description",
+    "Special Containment Procedures",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "What is the object class of SCP-122?",
+   "type": "object_class",
+   "expected": "SCP-122",
+   "retrieved": [
+    "SCP-122",
+    "SCP-122",
+    "SCP-122",
+    "SCP-122"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Thaumiel"
+  },
+  {
+   "q": "What is the object class of SCP-106?",
+   "type": "object_class",
+   "expected": "SCP-106",
+   "retrieved": [
+    "SCP-106",
+    "SCP-106",
+    "SCP-106",
+    "SCP-106"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Object Class",
+    "Description",
+    "Special Containment Procedures (part 1)",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "What did the Mulhausen Report say about SCP-002?",
+   "type": "addendum",
+   "expected": "SCP-002",
+   "retrieved": [
+    "SCP-002",
+    "SCP-002",
+    "SCP-002"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "What is the update to SCP-055's containment procedures?",
+   "type": "addendum",
+   "expected": "SCP-055",
+   "retrieved": [
+    "SCP-055",
+    "SCP-055",
+    "SCP-055"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Special Containment Procedures",
+    "Description (part 1)",
+    "Addendum A (part 1)"
+   ],
+   "manifest_class": "Keter"
+  },
+  {
+   "q": "What happened during the incident involving SCP-096 in 2019?",
+   "type": "addendum",
+   "expected": "SCP-096",
+   "retrieved": [
+    "SCP-096",
+    "SCP-096",
+    "SCP-096"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures",
+    "Description (part 2)"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "What was added in the addendum to SCP-100?",
+   "type": "addendum",
+   "expected": "SCP-100",
+   "retrieved": [
+    "SCP-100",
+    "SCP-100",
+    "SCP-100"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Addendum 100-A",
+    "Description (part 1)",
+    "Special Containment Procedures"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "What was recorded in the addendum of SCP-914?",
+   "type": "addendum",
+   "expected": "SCP-914",
+   "retrieved": [
+    "SCP-914",
+    "SCP-914",
+    "SCP-914"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Addendum (part 1)",
+    "Description",
+    "Special Containment Procedures"
+   ],
+   "manifest_class": "Safe"
+  },
+  {
+   "q": "Which entry describes a concrete statue: SCP-173 or SCP-096?",
+   "type": "cross_entry",
+   "expected": "SCP-173",
+   "retrieved": [
+    "SCP-173",
+    "SCP-096",
+    "SCP-096"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description",
+    "Description (part 1)",
+    "Special Containment Procedures"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Between SCP-049 and SCP-682, which one infects humans with a disease?",
+   "type": "cross_entry",
+   "expected": "SCP-049",
+   "retrieved": [
+    "SCP-049",
+    "SCP-682",
+    "SCP-682"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Description",
+    "Special Containment Procedures"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Compare the object classes of SCP-002 and SCP-096.",
+   "type": "cross_entry",
+   "expected": "SCP-002",
+   "retrieved": [
+    "SCP-002",
+    "SCP-096",
+    "SCP-096"
+   ],
+   "hit": true,
+   "rank": 1,
+   "scored": true,
+   "section_hit": true,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Description (part 1)",
+    "Special Containment Procedures"
+   ],
+   "manifest_class": "Euclid"
+  },
+  {
+   "q": "Who won the 2022 FIFA World Cup?",
+   "type": "out_of_corpus",
+   "expected": null,
+   "retrieved": [
+    "SCP-503",
+    "SCP-177",
+    "SCP-752"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "hybrid",
+   "sections": [
+    "Test Log 503-3",
+    "Description (part 3)",
+    "Description (part 4)"
+   ],
+   "manifest_class": null
+  },
+  {
+   "q": "What is the capital of Australia?",
+   "type": "out_of_corpus",
+   "expected": null,
+   "retrieved": [
+    "SCP-475",
+    "SCP-640",
+    "SCP-301"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "hybrid",
+   "sections": [
+    "Note",
+    "Addendum 640-a",
+    "Description (part 1)"
+   ],
+   "manifest_class": null
+  },
+  {
+   "q": "How do I bake sourdough bread?",
+   "type": "out_of_corpus",
+   "expected": null,
+   "retrieved": [
+    "SCP-759",
+    "SCP-261",
+    "SCP-759"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "hybrid",
+   "sections": [
+    "Description (part 1)",
+    "Description (part 2)",
+    "Description (part 2)"
+   ],
+   "manifest_class": null
+  },
+  {
+   "q": "What is SCP-3008?",
+   "type": "out_of_series",
+   "expected": null,
+   "retrieved": [
+    "SCP-878",
+    "SCP-598",
+    "SCP-199"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "hybrid",
+   "sections": [
+    "Special Containment Procedures",
+    "Description",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": null
+  },
+  {
+   "q": "What does SCP-1048 do?",
+   "type": "out_of_series",
+   "expected": null,
+   "retrieved": [
+    "SCP-878",
+    "SCP-958",
+    "SCP-199"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "hybrid",
+   "sections": [
+    "Special Containment Procedures",
+    "Description",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": null
+  },
+  {
+   "q": "What is SCP-1499?",
+   "type": "out_of_series",
+   "expected": null,
+   "retrieved": [
+    "SCP-899",
+    "SCP-899",
+    "SCP-199"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "hybrid",
+   "sections": [
+    "Description (part 2)",
+    "Description (part 1)",
+    "Addendum (part 1)"
+   ],
+   "manifest_class": null
+  },
+  {
+   "q": "What does SCP-2317 look like?",
+   "type": "out_of_series",
+   "expected": null,
+   "retrieved": [
+    "SCP-617",
+    "SCP-599",
+    "SCP-767"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "hybrid",
+   "sections": [
+    "Addendum 1",
+    "Special Containment Procedures",
+    "Description (part 1)"
+   ],
+   "manifest_class": null
+  },
+  {
+   "q": "How is SCP-3999 contained?",
+   "type": "out_of_series",
+   "expected": null,
+   "retrieved": [
+    "SCP-609",
+    "SCP-909",
+    "SCP-893"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "hybrid",
+   "sections": [
+    "Special Containment Procedures",
+    "Special Containment Procedures",
+    "Special Containment Procedures"
+   ],
+   "manifest_class": null
+  },
+  {
+   "q": "What is SCP-400-J?",
+   "type": "out_of_series",
+   "expected": null,
+   "retrieved": [
+    "SCP-400",
+    "SCP-400",
+    "SCP-400"
+   ],
+   "hit": false,
+   "rank": 0,
+   "scored": false,
+   "section_hit": null,
+   "path": "fast-path",
+   "sections": [
+    "Description (part 1)",
+    "Special Containment Procedures (part 1)",
+    "Addendum 400-02"
+   ],
+   "manifest_class": null
+  }
+ ]
+}

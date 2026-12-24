@@ -1,3 +1,15 @@
 .venv/
 __pycache__/
 .env
+.pytest_cache/
+
+# Scraped corpus and derived index - regenerate with scripts/build_index.py
+data/raw/
+data/scp/
+data/index/
+data/index_test/
+data/*.log
+
+# The judge's cached verdicts - regenerate by re-running the RAGAS eval
+data/eval/ragas_cache/
+data/eval/*.tmp
