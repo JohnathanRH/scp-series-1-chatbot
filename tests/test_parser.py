@@ -1,11 +1,9 @@
-"""Parser tests: the wiki markup is the fiddly part, so it gets the most cover."""
-
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.parser import (  # noqa: E402
+from app.parser import (
     LABEL_RE,
     _html_to_text,
     _normalise_label,
@@ -32,14 +30,12 @@ class TestLabelDetection:
         assert labels("\x01\x01Description\x02\x02 The room.") == ["Description"]
 
     def test_label_must_span_the_whole_bold_element(self):
-        # A bold word in the middle of a sentence is not a section lead-in.
         assert labels("The \x01Description\x02 of the object.") == []
 
     def test_label_must_start_a_line(self):
         assert labels("text \x01Description:\x02 more") == []
 
     def test_case_insensitive(self):
-        # The label keeps the casing the entry used.
         assert labels("\x01SPECIAL CONTAINMENT PROCEDURES:\x02 ...") == [
             "SPECIAL CONTAINMENT PROCEDURES"
         ]
@@ -80,8 +76,6 @@ class TestSplitSections:
         ]
 
     def test_entry_is_never_dropped(self):
-        # Every label is metadata, so the entry has to survive as a section
-        # rather than disappear from the corpus.
         text = "\x01Item #:\x02 SCP-907\n\x01Object Class:\x02 Asset"
         sections, object_class = split_sections(text)
         assert sections
@@ -123,7 +117,6 @@ class TestParseIndex:
         assert parse_index(html) == {"002": 'The "Living" Room'}
 
     def test_keeps_entries_whose_title_is_wrapped_in_a_tag(self):
-        # The old regex dropped these entries from the corpus entirely.
         html = (
             '<li><a href="/scp-055">SCP-055</a> - '
             '<span style="white-space: pre-wrap;">[unknown]</span></li>'

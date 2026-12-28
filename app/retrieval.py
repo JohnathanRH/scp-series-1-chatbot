@@ -1,13 +1,3 @@
-"""Hybrid retrieval: FAISS cosine + BM25, fused with Reciprocal Rank Fusion.
-
-Why hybrid: Nomic blurs rare proper nouns (SCP-173, Mulhausen, Keter) across
-thousands of entries, while BM25 blurs paraphrase. RRF merges the two ranked
-lists without having to calibrate two incomparable score scales.
-
-There is also an exact-id fast path: a question that names "SCP-002" should
-never be answered from a semantically similar neighbour.
-"""
-
 import re
 from dataclasses import dataclass, field
 
@@ -29,13 +19,8 @@ from app.vector_store import VectorStore
 _SCP_ID_RE = re.compile(r"\bscp[\s\-_]*(\d{3})\b", re.IGNORECASE)
 _OBJECT_CLASS_RE = re.compile(r"\bobject\s*class\b", re.IGNORECASE)
 
-# How much a second matching chunk from the same parent adds to that parent's
-# score. Fused RRF scores sit around 0.03 and neighbouring ranks differ by
-# ~0.003, so this is a tie-breaker, not a ranking signal.
 EXTRA_CHILD_BONUS = 0.001
 
-# When a question names an entry, these are the sections that answer it best.
-# The list is only a tie-breaker - token overlap still comes first.
 _SECTION_PRIORITY = [
     "description",
     "special containment procedures",
@@ -48,12 +33,9 @@ _SECTION_PRIORITY = [
 
 
 def _section_key(section: str) -> str:
-    """The section name without its "(part N)" suffix."""
     return re.sub(r"\s*\(part \d+\)\s*$", "", section).strip()
 
 
-# What a question is about, in priority order. The first pattern that fires
-# names the section the question is asking for.
 _FOCUS_PATTERNS = [
     (
         "containment",
@@ -81,7 +63,6 @@ _FOCUS_PATTERNS = [
 
 
 def _question_focus(question: str) -> str | None:
-    """Which section the question is asking about, if we can tell."""
     for focus, pattern in _FOCUS_PATTERNS:
         if pattern.search(question):
             return focus
@@ -89,18 +70,12 @@ def _question_focus(question: str) -> str | None:
 
 
 def _focus_rank(section_key: str, focus: str | None) -> int:
-    """0 if the section is the one the question is about, 1 otherwise."""
     if focus is None:
         return 0
     return 0 if focus in section_key.lower() else 1
 
 
 def _section_priority(section: str) -> tuple[int, int]:
-    """Rank a section name: lower is more likely to answer a plain question.
-
-    Returns (section rank, part number), so the first part of a section that
-    was split across several parents comes before the later parts.
-    """
     lowered = section.lower()
     part = 0
     match = re.search(r"\(part (\d+)\)", lowered)
@@ -133,7 +108,6 @@ class HybridRetriever:
         self.embeddings = embeddings
         self._query_cache: dict[str, list[float]] = {}
 
-    # ------------------------------------------------------------ helpers
     def _embed_query(self, question: str) -> list[float]:
         if question not in self._query_cache:
             self._query_cache[question] = self.embeddings.embed_query(question)
@@ -163,19 +137,6 @@ class HybridRetriever:
         )
 
     def _fast_path(self, question: str, top_parents: int) -> list[RetrievedParent]:
-        """Answer straight from the named entries.
-
-        A question can name more than one entry ("compare SCP-002 and
-        SCP-096"), so every id in the question is served - the first one gets
-        the larger share of the context.
-
-        Two things decide which sections come back: what the question is
-        *about* ("how is it contained" wants the containment procedures, not
-        the description) and how much of the question's vocabulary the section
-        happens to contain. Token overlap alone is a poor proxy for the first
-        - the question rarely uses the entry's own words - so the question's
-        focus comes first.
-        """
         scp_ids: list[str] = []
         for number in _SCP_ID_RE.findall(question):
             scp_id = f"SCP-{number}"
@@ -188,15 +149,12 @@ class HybridRetriever:
         focus = _question_focus(question)
         results: list[RetrievedParent] = []
 
-        # The first entry named gets the larger share of the context.
         share = top_parents if len(scp_ids) == 1 else max(1, top_parents // 2)
         for position, scp_id in enumerate(scp_ids):
             limit = share if position == 0 else top_parents - len(results)
             if limit <= 0:
                 break
 
-            # Group the parents by section, so a long section that was split
-            # into parts cannot take every slot on its own.
             groups: dict[str, list[tuple[float, Parent]]] = {}
             for parent in self.store.parents_for_scp(scp_id):
                 overlap = len(query_tokens & set(tokenize(parent.text)))
@@ -209,23 +167,18 @@ class HybridRetriever:
                     key=lambda item: (_section_priority(item[1].section), item[1].parent_id)
                 )
                 best = max(overlap for overlap, _parent in parts)
-                # The section the question is about comes first; after that,
-                # the generic section order (Description, Containment, ...)
-                # decides, and token overlap only breaks the remaining ties.
                 priority = _section_priority(parts[0][1].section)[0]
                 ordered.append(
                     (_focus_rank(key, focus), priority, -best, key, parts, best)
                 )
             ordered.sort(key=lambda item: item[:4])
 
-            # The best part of each section first...
             picked: list[tuple[Parent, float]] = []
             for _rank, _priority, _overlap, _key, parts, best in ordered:
                 if len(picked) >= limit:
                     break
                 picked.append((parts[0][1], best))
 
-            # ...and only then the remaining parts of those sections.
             if len(picked) < limit:
                 spare = [
                     (parent, best)
@@ -246,7 +199,6 @@ class HybridRetriever:
                 results.insert(0, RetrievedParent(object_parent, 0.0, ["fast-path"]))
         return results[: top_parents + 1]
 
-    # ----------------------------------------------------------- search
     def retrieve(
         self,
         question: str,
@@ -269,7 +221,6 @@ class HybridRetriever:
         diagnostics["vector_top"] = vector_hits[0][1] if vector_hits else None
         diagnostics["bm25_top"] = lexical_hits[0][1] if lexical_hits else None
 
-        # Reciprocal Rank Fusion.
         fused: dict[int, float] = {}
         sources: dict[int, set[str]] = {}
         for label, hits in (("vector", vector_hits), ("bm25", lexical_hits)):
@@ -279,8 +230,6 @@ class HybridRetriever:
 
         ranked = sorted(fused.items(), key=lambda item: -item[1])
 
-        # Diversity cap: one long entry (SCP-3008 has dozens of chunks) must not
-        # take every slot in the child list.
         selected: list[tuple[int, float]] = []
         per_parent: dict[str, int] = {}
         per_entry: dict[str, int] = {}
@@ -296,11 +245,6 @@ class HybridRetriever:
             per_parent[chunk.parent_id] = per_parent.get(chunk.parent_id, 0) + 1
             per_entry[chunk.scp_id] = per_entry.get(chunk.scp_id, 0) + 1
 
-        # Map the selected children back to their parent sections and dedupe.
-        # The best child decides how good a parent is; further children from
-        # the same parent add a little, but a lot. Summing instead would let a
-        # parent that happens to have several mediocre children outrank the
-        # one best match.
         best_score: dict[str, float] = {}
         child_count: dict[str, int] = {}
         by_parent: dict[str, RetrievedParent] = {}
@@ -326,7 +270,6 @@ class HybridRetriever:
 
         ranked_parents = sorted(by_parent.values(), key=lambda item: -item.score)
 
-        # A single entry must not fill the whole context.
         results: list[RetrievedParent] = []
         per_entry: dict[str, int] = {}
         for item in ranked_parents:

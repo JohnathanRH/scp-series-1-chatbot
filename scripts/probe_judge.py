@@ -1,5 +1,3 @@
-"""Measure one judge call: latency, validity, token counts."""
-
 import json
 import sys
 import time
@@ -7,10 +5,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import instructor  # noqa: E402
-from openai import OpenAI  # noqa: E402
+import instructor
+from openai import OpenAI
 
-from app.config import CHAT_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL  # noqa: E402
+from app.config import CHAT_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL
 
 client = OpenAI(base_url=OPENAI_BASE_URL, api_key=OPENAI_API_KEY)
 

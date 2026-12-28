@@ -1,15 +1,3 @@
-"""One-shot pipeline: scrape -> parse -> chunk -> embed -> persist.
-
-    python scripts/build_index.py                 # everything
-    python scripts/build_index.py --scrape-only   # fetch pages, stop
-    python scripts/build_index.py --parse-only    # parse the cache, stop
-    python scripts/build_index.py --limit 20      # small run for testing
-    python scripts/build_index.py --no-scrape     # use the existing raw cache
-
-The embedding stage checkpoints every batch, so it survives a crash and can be
-resumed; on a CPU-only machine the full Series 1 index takes roughly 3.5 hours.
-"""
-
 import argparse
 import sys
 import time
@@ -18,21 +6,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app import config  # noqa: E402
-from app.document_loader import (  # noqa: E402
+from app import config
+from app.document_loader import (
     build_chunks,
     load_entries,
     write_entry,
     write_manifest,
 )
-from app.embeddings import build_embeddings  # noqa: E402
-from app.parser import parse_entry, parse_index  # noqa: E402
-from app.scraper import fetch_index_html, scrape_all  # noqa: E402
-from app.vector_store import VectorStore  # noqa: E402
+from app.embeddings import build_embeddings
+from app.parser import parse_entry, parse_index
+from app.scraper import fetch_index_html, scrape_all
+from app.vector_store import VectorStore
 
 
 def collect_scp_ids(limit: int | None = None) -> list[str]:
-    """Read the series index and return the entry ids it lists."""
     index_html = fetch_index_html()
     titles = parse_index(index_html)
     ids = sorted(titles)
@@ -84,7 +71,6 @@ def main(argv: list[str] | None = None) -> None:
     if args.scrape_only:
         return
 
-    # --------------------------------------------------------- parse
     if not args.no_parse:
         index_html = fetch_index_html()
         titles = parse_index(index_html)
@@ -114,21 +100,15 @@ def main(argv: list[str] | None = None) -> None:
     if args.parse_only:
         return
 
-    # --------------------------------------------------------- chunk
-    # Only the entries this build covers go into the index - a limited build
-    # must not silently embed the whole corpus.
     disk_entries = [
         entry
         for entry in load_entries()
         if entry.scp_id.split("-")[-1] in set(scp_ids)
     ]
-    # The manifest always mirrors everything on disk, not just this build's
-    # subset - the eval harness looks ground truth up in it.
     write_manifest(load_entries())
     parents, children = build_chunks(disk_entries)
     print(f"{len(parents)} parents, {len(children)} child chunks")
 
-    # --------------------------------------------------------- embed
     embeddings = build_embeddings()
     VectorStore.build(
         children,

@@ -1,12 +1,3 @@
-"""Scrape the SCP wiki into a local cache of raw HTML.
-
-Politeness rules (docs/DESIGN.md 2.2):
-  * one request per second, sequential
-  * a descriptive User-Agent
-  * exponential backoff, honouring Retry-After
-  * every page is cached on disk, so re-runs are free and resumable
-"""
-
 import random
 import time
 from pathlib import Path
@@ -49,14 +40,13 @@ def _get(session: requests.Session, url: str) -> str:
                 continue
             response.raise_for_status()
             return response.text
-        except requests.RequestException as error:  # network hiccup / 5xx
+        except requests.RequestException as error:
             last_error = error
             time.sleep(2**attempt)
     raise ScraperError(f"failed to fetch {url}: {last_error}")
 
 
 def fetch_index_html(cache_path: Path | None = None) -> str:
-    """Fetch (and cache) the series index page."""
     cache_path = cache_path or (RAW_DIR / "index.html")
     if cache_path.exists():
         return cache_path.read_text(encoding="utf-8", errors="ignore")
@@ -76,7 +66,6 @@ def raw_path(scp_id: str) -> Path:
 
 
 def fetch_entry(scp_id: str, session: requests.Session | None = None) -> Path:
-    """Fetch one entry into the raw cache. Returns the cached file path."""
     path = raw_path(scp_id)
     if path.exists() and path.stat().st_size > 0:
         return path
@@ -92,7 +81,6 @@ def scrape_all(
     delay: float = SCRAPE_DELAY,
     stop_on_error: bool = False,
 ) -> dict[str, Path]:
-    """Fetch every entry in `scp_ids`. Cached pages are not re-fetched."""
     session = _session()
     fetched: dict[str, Path] = {}
     failures: list[str] = []

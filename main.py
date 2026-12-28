@@ -1,12 +1,3 @@
-"""SCP Foundation RAG - command line entry point.
-
-    python main.py --build            # scrape, parse, chunk and embed the index
-    python main.py --chat             # interactive chat (streams the answer)
-    python main.py --ask "What is SCP-002?"
-    python main.py --eval             # run the labelled eval set
-    python main.py --retrieve-only "question"   # just show what retrieval returns
-"""
-
 import argparse
 import json
 import sys
@@ -15,20 +6,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-# SCP titles carry emoji and typographic characters; the Windows console
-# defaults to a code page that cannot encode them.
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         try:
             _stream.reconfigure(encoding="utf-8", errors="replace")
-        except (ValueError, OSError):  # pragma: no cover - non-tty streams
+        except (ValueError, OSError):
             pass
 
-from app.config import INDEX_DIR  # noqa: E402
-from app.embeddings import build_embeddings  # noqa: E402
-from app.rag_chain import RagChain  # noqa: E402
-from app.retrieval import HybridRetriever  # noqa: E402
-from app.vector_store import VectorStore  # noqa: E402
+from app.config import INDEX_DIR
+from app.embeddings import build_embeddings
+from app.rag_chain import RagChain
+from app.retrieval import HybridRetriever
+from app.vector_store import VectorStore
 
 
 def load_chain() -> RagChain:

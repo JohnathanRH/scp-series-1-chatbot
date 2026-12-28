@@ -1,5 +1,3 @@
-"""The persisted index: checkpointing and the stale-checkpoint guard."""
-
 import json
 import sys
 from pathlib import Path
@@ -7,11 +5,10 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.vector_store import PROGRESS_NAME, VECTORS_NAME, VectorStore  # noqa: E402
+from app.vector_store import PROGRESS_NAME, VECTORS_NAME, VectorStore
 
 
 class FakeEmbeddings:
-    """Returns a deterministic vector per text."""
 
     def embed_documents(self, texts):
         return [
@@ -60,8 +57,6 @@ class TestCheckpointing:
         chunks = [make_chunk(index) for index in range(4)]
         VectorStore.build(chunks, [], FakeEmbeddings(), index_dir=tmp_path, batch_size=2)
 
-        # Same chunk count, different text: the vectors no longer line up, so
-        # the build has to start over rather than resume.
         changed = [make_chunk(index, "different") for index in range(4)]
         progress = json.loads((tmp_path / PROGRESS_NAME).read_text())
         progress["fingerprint"] = "stale"

@@ -1,19 +1,17 @@
-"""Chunking, tokenising and the on-disk entry format."""
-
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.chunker import (  # noqa: E402
+from app.chunker import (
     build_header,
     entry_to_parents,
     parents_to_children,
     split_into_windows,
 )
-from app.document_loader import read_entry, write_entry  # noqa: E402
-from app.models import Entry, Section  # noqa: E402
-from app.tokenizer import tokenize  # noqa: E402
+from app.document_loader import read_entry, write_entry
+from app.models import Entry, Section
+from app.tokenizer import tokenize
 
 
 class TestWindows:
@@ -27,7 +25,6 @@ class TestWindows:
         text = " ".join(f"word{i}" for i in range(1000))
         windows = split_into_windows(text, size=250, overlap=50)
         assert windows[0] == (0, 250)
-        # The stride is size - overlap, so consecutive windows share 50 words.
         assert windows[1][0] == windows[0][1] - 50
         assert windows[-1][1] == 1000
 

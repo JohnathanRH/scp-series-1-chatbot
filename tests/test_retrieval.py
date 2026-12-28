@@ -1,5 +1,3 @@
-"""Retrieval: the exact-id fast path and the hybrid RRF fusion."""
-
 import sys
 from pathlib import Path
 
@@ -7,9 +5,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.chunker import build_header  # noqa: E402
-from app.models import Child, Parent  # noqa: E402
-from app.retrieval import (  # noqa: E402
+from app.chunker import build_header
+from app.models import Child, Parent
+from app.retrieval import (
     HybridRetriever,
     _focus_rank,
     _question_focus,
@@ -43,7 +41,6 @@ def make_child(parent, index=0, body=None):
 
 
 class FakeStore:
-    """A tiny stand-in for the persisted index."""
 
     def __init__(self, parents, vector_hits=None, bm25_hits=None):
         self.parents = parents
@@ -135,8 +132,6 @@ class TestFastPath:
         assert diagnostics["path"] == "hybrid"
 
     def test_a_long_section_cannot_take_every_slot(self):
-        # The bug this guards: three parts of the Description filled the whole
-        # context, so the containment procedures never reached the prompt.
         parents = [
             make_parent("SCP-100", "Description", "description text"),
             make_parent("SCP-100", "Description (part 2)", "more description"),
@@ -152,7 +147,6 @@ class TestFastPath:
         results, _diagnostics = retriever.retrieve("How is SCP-100 contained?")
         sections = [item.parent.section for item in results]
         assert "Special Containment Procedures" in sections
-        # One part per section before any second part.
         assert sections.count("Description") == 1
 
 
@@ -169,11 +163,9 @@ class TestHybrid:
         results, diagnostics = retriever.retrieve("something about rooms")
         assert diagnostics["path"] == "hybrid"
         assert len(results) == 2
-        # Both children were ranked first in one list, so the RRF scores tie.
         assert results[0].score == pytest.approx(results[1].score)
 
     def test_one_entry_cannot_take_every_child_slot(self):
-        # Four chunks of one parent and one of another.
         parents = [
             make_parent("SCP-300", "Description", "long entry"),
             make_parent("SCP-301", "Description", "other entry"),
@@ -189,14 +181,12 @@ class TestHybrid:
         retriever = HybridRetriever(store, FakeEmbeddings())
         results, _diagnostics = retriever.retrieve("rooms")
         scp_ids = [item.parent.scp_id for item in results]
-        # The diversity cap keeps a long entry from crowding the other one out.
         assert scp_ids.count("SCP-300") < scp_ids.count("SCP-300") + scp_ids.count(
             "SCP-301"
         )
         assert "SCP-301" in scp_ids
 
     def test_one_entry_cannot_take_every_parent_slot(self):
-        # One entry with four different sections, plus a rival entry.
         parents = [
             make_parent("SCP-300", "Description", "long entry"),
             make_parent("SCP-300", "Special Containment Procedures", "keep it"),
@@ -211,6 +201,5 @@ class TestHybrid:
         retriever = HybridRetriever(store, FakeEmbeddings())
         results, _diagnostics = retriever.retrieve("rooms", top_parents=3)
         scp_ids = [item.parent.scp_id for item in results]
-        # The best entry may take two of the three slots, but not all of them.
         assert scp_ids.count("SCP-300") <= 2
         assert "SCP-301" in scp_ids

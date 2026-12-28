@@ -1,11 +1,3 @@
-"""Manual generation checks against a small index.
-
-    INDEX_DIR=data/index_test python scripts/check_generation.py
-
-Prints the answer and the retrieved sources for each question, so the
-abstention behaviour and the citation format can be eyeballed.
-"""
-
 import sys
 import time
 from pathlib import Path
@@ -13,11 +5,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.config import INDEX_DIR  # noqa: E402
-from app.embeddings import build_embeddings  # noqa: E402
-from app.rag_chain import RagChain  # noqa: E402
-from app.retrieval import HybridRetriever  # noqa: E402
-from app.vector_store import VectorStore  # noqa: E402
+from app.config import INDEX_DIR
+from app.embeddings import build_embeddings
+from app.rag_chain import RagChain
+from app.retrieval import HybridRetriever
+from app.vector_store import VectorStore
 
 QUESTIONS = [
     "What is the object class of SCP-002?",

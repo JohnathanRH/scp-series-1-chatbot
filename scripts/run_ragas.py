@@ -1,29 +1,3 @@
-"""Score the RAG pipeline with RAGAS.
-
-    python scripts/run_ragas.py                 # full eval set
-    python scripts/run_ragas.py --limit 10      # first N questions
-    python scripts/run_ragas.py --build-only    # just collect the samples
-    python scripts/run_ragas.py --reuse-samples # score the cached samples
-    python scripts/run_ragas.py --out report.json
-
-Two phases, because they cost very different amounts:
-
-1. **Collect** - run the RAG over every question: retrieve the contexts and
-   generate the answer. That is one generation per question, about 90-200
-   seconds each on this CPU. The result is cached in
-   ``data/eval/ragas_samples.json``, so it is paid for once.
-
-2. **Score** - hand the samples to RAGAS, which asks the judge model to rate
-   each one. This is several more LLM calls per question, and it is the
-   slower phase.
-
-The judge is Gemini by default (see ``JUDGE_MODEL`` / ``JUDGE_PROVIDER`` in
-``app/config.py``). It must not be the model that wrote the answers: a model
-grading its own output flatters itself. ``--judge local`` goes back to the
-LM Studio model, which is only useful for measuring how much the
-self-judging flattered it. Both are handled in ``app/ragas_eval.py``.
-"""
-
 import argparse
 import json
 import math
@@ -32,12 +6,6 @@ import sys
 import time
 from pathlib import Path
 
-# OpenBLAS allocates a per-thread buffer, and on a small box (this one has
-# 6 GB) several threads asking for one at once can fail the allocation
-# outright - "Memory allocation still failed after 10 retries" and the run
-# dies before it starts. One thread is plenty here: the scoring phase is
-# waiting on the network, not on arithmetic. This has to be set before
-# numpy is imported, which happens below.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
@@ -45,9 +13,9 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.config import CHAT_MODEL, EVAL_DIR, JUDGE_MODEL, JUDGE_PROVIDER  # noqa: E402
-from app.document_loader import load_entries  # noqa: E402
-from app.ragas_eval import (  # noqa: E402
+from app.config import CHAT_MODEL, EVAL_DIR, JUDGE_MODEL, JUDGE_PROVIDER
+from app.document_loader import load_entries
+from app.ragas_eval import (
     CONTEXT_FREE_METRICS,
     JUDGE_TIMEOUT,
     REFERENCE_METRICS,
@@ -60,19 +28,13 @@ from app.ragas_eval import (  # noqa: E402
     samples_for,
     save_samples,
 )
-from scripts.run_eval import load_questions  # noqa: E402
+from scripts.run_eval import load_questions
 
 SAMPLES_PATH = EVAL_DIR / "ragas_samples.json"
 REPORT_PATH = EVAL_DIR / "ragas_report.json"
 
 
 def select_questions(questions: list[dict], per_type: int | None) -> list[dict]:
-    """A stratified subset: the first ``per_type`` questions of each type.
-
-    The full set is 53 questions and every one of them costs a generation.
-    Taking the same number from each type keeps the subset representative -
-    a plain "first N" would be dominated by the id_lookup questions.
-    """
     if not per_type:
         return questions
     seen: dict[str, int] = {}
@@ -86,15 +48,6 @@ def select_questions(questions: list[dict], per_type: int | None) -> list[dict]:
 
 
 def _needs_context_refresh(samples: list) -> bool:
-    """Do the cached contexts need re-retrieving?
-
-    They do if they were cached without their label - the prompt hands the
-    model ``[header]\\ntext``, and judging the bare text instead is what
-    makes the judge unable to tell an Addendum from a Description.
-
-    Loading the index is expensive (a few hundred MB on a small box), so the
-    scoring phase only does it when there is a reason to.
-    """
     for sample in samples:
         for context in sample.contexts:
             if context and not context.startswith("["):
@@ -103,18 +56,6 @@ def _needs_context_refresh(samples: list) -> bool:
 
 
 def refresh_contexts(chain, samples: list) -> list:
-    """Re-retrieve, so the judge sees the labelled blocks the model saw.
-
-    Retrieval costs no LLM call and is deterministic - the same query over
-    the same index returns the same parents - so the cached answers can be
-    kept and only the contexts rebuilt.
-
-    This matters because the prompt hands the model ``[header]\\ntext`` and
-    asks it to cite the label. Judging the bare text instead makes the
-    judge unable to tell an Addendum from a Description, and it punishes the
-    model for asserting which section it read - a claim the header supports
-    and the bare text does not.
-    """
     drifted = 0
     for sample in samples:
         parents, _ = chain.retriever.retrieve(sample.question, chain.top_parents)
@@ -133,13 +74,6 @@ def refresh_contexts(chain, samples: list) -> list:
 
 
 def refresh_references(samples: list, questions: list[dict]) -> list:
-    """Recompute the reference answer of every sample.
-
-    The reference is derived from the corpus, not from the model, so it can be
-    rebuilt for free - and it has to be, because a cached reference goes
-    stale the moment ``build_reference`` changes. Scoring against the stale
-    one would quietly measure the wrong thing.
-    """
     entries = {entry.scp_id: entry for entry in load_entries()}
     by_question = {question["q"]: question for question in questions}
     for sample in samples:
@@ -152,18 +86,6 @@ def refresh_references(samples: list, questions: list[dict]) -> list:
 
 
 def collect(chain, questions: list[dict], generate_missing: bool = True) -> list:
-    """Phase 1: retrieve + generate for every question.
-
-    Answers that are already cached are always reused - by question, so the
-    cache stays valid when the question set grows. ``generate_missing=False``
-    means "score what is there and nothing else".
-
-    The cached *reference* answers are recomputed rather than reused. The
-    reference is derived from the corpus by ``build_reference``, not from the
-    model, so it costs nothing to rebuild - and if the reference builder
-    changes, the cache would otherwise keep serving the old references and
-    quietly score the run against the wrong thing.
-    """
     cached = load_samples(SAMPLES_PATH)
     by_question = {sample.question: sample for sample in cached}
     wanted = [question["q"] for question in questions]
@@ -198,23 +120,17 @@ def collect(chain, questions: list[dict], generate_missing: bool = True) -> list
         started = time.time()
 
         def checkpoint(collected: list) -> None:
-            # Saved after every question: an interrupted run keeps its progress.
             save_samples(collected, SAMPLES_PATH)
 
         generated = build_samples(chain, todo, on_sample=checkpoint)
         save_samples(generated, SAMPLES_PATH)
         print(f"generated {len(generated)} answers in {time.time() - started:.0f}s")
 
-    # The cached answers are kept, but the contexts and references they are
-    # scored against are rebuilt, so a change to either cannot go unnoticed.
     refresh_contexts(chain, samples)
     refresh_references(samples, questions)
 
-    # Back into the order the questions were asked in.
     merged = {sample.question: sample for sample in samples + generated}
     ordered = [merged[question["q"]] for question in questions]
-    # The refreshed contexts and references have to go back to disk, or the
-    # next run would pick up the stale ones from the cache again.
     save_samples(ordered, SAMPLES_PATH)
     return ordered
 
@@ -236,30 +152,12 @@ def _dataset(samples: list):
 
 
 def score(samples: list, judge: str = JUDGE_PROVIDER) -> list[dict]:
-    """Phase 2: let RAGAS rate the samples.
-
-    Two passes, because the metrics need different inputs. The context-free
-    metrics (faithfulness, answer relevancy) run over every sample; the
-    reference metrics (context precision, context recall, semantic
-    similarity) only run over the samples that have a reference answer - the
-    abstention questions have none, and scoring them against an empty
-    reference would be meaningless.
-    """
     from ragas import evaluate
     from ragas.run_config import RunConfig
 
     llm = build_the_judge(judge)
     embeddings = build_the_embeddings(judge)
 
-    # RAGAS's defaults are wrong for the local judge: a 180 second timeout and
-    # 10 retries, while one judge call there takes 250-900 seconds. Without
-    # this every call times out and is retried ten times over. The Gemini
-    # judge answers in seconds, so the generous timeout costs nothing.
-    #
-    # max_workers is 4: the local judge was served by LM Studio with
-    # `--parallel 4`, and more workers than slots just makes that server
-    # thrash its KV cache. The Gemini judge is unaffected by that, but 4 is
-    # also a comfortable rate against the free tier.
     run_config = RunConfig(timeout=JUDGE_TIMEOUT, max_retries=2, max_workers=4)
 
     scores: list[dict] = [{} for _ in samples]
@@ -294,11 +192,6 @@ def score(samples: list, judge: str = JUDGE_PROVIDER) -> list[dict]:
 
 
 def _usable(value) -> float | None:
-    """A score worth averaging, or None.
-
-    A metric that raised is recorded as NaN by RAGAS, and NaN would poison
-    every average it touched.
-    """
     if value is None:
         return None
     try:
@@ -309,7 +202,6 @@ def _usable(value) -> float | None:
 
 
 def summarise(scores: list[dict], samples: list) -> dict:
-    """Aggregate the scores, and split them by question type."""
     names = sorted({name for row in scores for name in row})
     totals: dict[str, list[float]] = {name: [] for name in names}
     by_type: dict[str, dict[str, list[float]]] = {}
@@ -345,8 +237,6 @@ def summarise(scores: list[dict], samples: list) -> dict:
     summary["abstentions"] = len(abstentions)
     summary["answered"] = len(answered)
     if answered:
-        # The abstention questions have no answer to be faithful to, so the
-        # generation metrics are only meaningful on the answered ones.
         summary["generation_metrics_on_answered"] = {
             name: round(
                 sum(scores[i][name] for i in answered if _usable(scores[i].get(name)) is not None)
@@ -401,20 +291,13 @@ def main() -> None:
             raise SystemExit(f"no cached samples at {SAMPLES_PATH}")
         cached = samples_for(samples, questions)
         if len(cached) < len(questions):
-            # A partial cache is normal: the collection phase is the slow one
-            # and it checkpoints every answer.
             print(
                 f"warning: only {len(cached)} of {len(questions)} questions have "
                 "cached answers - scoring those"
             )
         samples = refresh_references(cached, questions)
-        # The contexts only need rebuilding if they were cached without their
-        # label. The index is a big thing to load for nothing, and on a small
-        # box it is the difference between running and not.
         if _needs_context_refresh(samples):
             refresh_contexts(load_chain(), samples)
-        # Persist the refreshed contexts and references, so the next run does
-        # not have to rebuild them and the cache never serves a stale one.
         save_samples(samples, SAMPLES_PATH)
     else:
         chain = load_chain()
@@ -447,8 +330,6 @@ def main() -> None:
 
     report = {
         "judge": args.judge,
-        # Which model actually did the scoring, so a report says on its own
-        # who judged it - "gemini" alone does not.
         "judge_model": (
             JUDGE_MODEL if args.judge == "gemini" else CHAT_MODEL
         ),
@@ -457,7 +338,6 @@ def main() -> None:
     }
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    # Atomic, so a shutdown while writing leaves the previous report intact.
     temporary = out_path.with_suffix(out_path.suffix + ".tmp")
     temporary.write_text(json.dumps(report, indent=1), encoding="utf-8")
     temporary.replace(out_path)

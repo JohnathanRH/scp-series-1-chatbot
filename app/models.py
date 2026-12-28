@@ -1,11 +1,8 @@
-"""Plain data structures shared across the pipeline."""
-
 from dataclasses import dataclass, field
 
 
 @dataclass
 class Section:
-    """One named section of an SCP entry (e.g. "Special Containment Procedures")."""
 
     name: str
     text: str
@@ -13,7 +10,6 @@ class Section:
 
 @dataclass
 class Entry:
-    """A parsed SCP entry."""
 
     scp_id: str
     title: str
@@ -32,7 +28,6 @@ class Entry:
 
 @dataclass
 class Parent:
-    """A chunk of context handed to the LLM (one wiki section, size-capped)."""
 
     parent_id: str
     scp_id: str
@@ -46,7 +41,6 @@ class Parent:
 
 @dataclass
 class Child:
-    """A chunk that is embedded and scored at retrieval time."""
 
     chunk_id: str
     parent_id: str
@@ -57,5 +51,4 @@ class Child:
 
     @property
     def embed_text(self) -> str:
-        """Exactly what gets embedded (the task prefix is added by the wrapper)."""
         return f"{self.header}\n{self.body}"

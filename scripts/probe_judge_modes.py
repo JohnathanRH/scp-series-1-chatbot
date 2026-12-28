@@ -1,19 +1,3 @@
-"""Which structured-output mode does LM Studio accept, and how fast?
-
-    python scripts/probe_judge_modes.py
-
-The RAGAS judge needs JSON out of the model. LM Studio (llama.cpp) supports
-three ways of asking for it:
-
-* ``json_object``   - response_format={"type": "json_object"}
-* ``json_schema``  - response_format={"type": "json_schema", ...}
-* grammar          - the llama.cpp grammar path, which instructor calls
-                     "tool calling" / Mode.TOOLS
-
-This measures each one: does the server accept it, how long does it take,
-and does the answer parse as JSON.
-"""
-
 import json
 import sys
 import time
@@ -21,9 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from openai import OpenAI  # noqa: E402
+from openai import OpenAI
 
-from app.config import CHAT_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL  # noqa: E402
+from app.config import CHAT_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL
 
 client = OpenAI(base_url=OPENAI_BASE_URL, api_key=OPENAI_API_KEY)
 
@@ -70,7 +54,7 @@ def run(label: str, **kwargs):
             reasoning_effort="none",
             **kwargs,
         )
-    except Exception as error:  # the server rejected the request format
+    except Exception as error:
         print(f"--- {label}: REJECTED after {time.time() - started:.1f}s", flush=True)
         print(f"    {type(error).__name__}: {str(error)[:300]}", flush=True)
         return

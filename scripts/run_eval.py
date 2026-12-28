@@ -1,14 +1,3 @@
-"""Evaluate retrieval against the labelled question set.
-
-    python scripts/run_eval.py              # retrieval metrics only (fast)
-    python scripts/run_eval.py --generate   # also generate answers (slow: ~4 min each)
-    python scripts/run_eval.py --limit 10
-
-Retrieval metrics are the interesting ones: they isolate retrieval quality from
-generation quality. Generation is ~4 minutes per question on this CPU, so
-answer scoring is opt-in.
-"""
-
 import argparse
 import json
 import sys
@@ -18,8 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.config import EVAL_QUESTIONS_PATH  # noqa: E402
-from app.document_loader import read_manifest  # noqa: E402
+from app.config import EVAL_QUESTIONS_PATH
+from app.document_loader import read_manifest
 
 
 def load_questions(path: Path = EVAL_QUESTIONS_PATH) -> list[dict]:
@@ -68,9 +57,6 @@ def evaluate_retrieval(chain, questions: list[dict]) -> dict:
         )
         hit = rank > 0
 
-        # Questions with no expected entry (out of corpus, out of series) are
-        # not retrieval questions - they test abstention, and are scored in
-        # the answer pass instead.
         is_retrieval_question = bool(expected_set)
         if is_retrieval_question:
             scored += 1
@@ -84,8 +70,6 @@ def evaluate_retrieval(chain, questions: list[dict]) -> dict:
         section_hit = None
         expected_sections = question.get("expect_sections")
         if expected_sections and is_retrieval_question:
-            # The section name lives in the parent section, but the object class
-            # lives in the chunk header - so both are searched.
             section_hit = any(
                 item.parent.scp_id in expected_set
                 and (
@@ -153,7 +137,6 @@ ABSTENTION_MARKERS = (
 
 
 def is_abstention(text: str) -> bool:
-    """Did the model decline instead of making something up?"""
     lowered = text.lower()
     return any(marker in lowered for marker in ABSTENTION_MARKERS)
 
@@ -186,7 +169,6 @@ def evaluate_answers(chain, questions: list[dict], limit: int | None = None) -> 
 
 
 def run_eval(chain, questions: list[dict], generate: bool = False, limit: int | None = None) -> dict:
-    """Evaluate retrieval (and optionally answers) and return the report."""
     report = evaluate_retrieval(chain, questions)
     if generate:
         report["answers"] = evaluate_answers(chain, questions, limit)
@@ -218,7 +200,7 @@ def main() -> None:
     parser.add_argument("--out", default=None, help="write the report as JSON")
     args = parser.parse_args()
 
-    from main import load_chain  # imported late so --help works without an index
+    from main import load_chain
 
     chain = load_chain()
     questions = load_questions()

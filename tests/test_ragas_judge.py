@@ -1,12 +1,3 @@
-"""The Gemini judge: schema conversion, payload shape, provider selection.
-
-None of these tests call the network. They check the parts of the judge that
-have to be right before a request is worth sending - the response schema is
-in a dialect Gemini accepts, the generation config asks for structured
-output without a thinking trace, and the provider selection picks the judge
-that was asked for.
-"""
-
 import sys
 from pathlib import Path
 
@@ -14,9 +5,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pydantic import BaseModel, Field  # noqa: E402
+from pydantic import BaseModel, Field
 
-from app.ragas_eval import (  # noqa: E402
+from app.ragas_eval import (
     GeminiEmbeddings,
     GeminiJudgeLLM,
     _gemini_schema,
@@ -45,7 +36,6 @@ def test_schema_drops_the_keywords_gemini_rejects():
 
 
 def test_schema_inlines_the_definitions():
-    """Gemini does not follow ``$ref``, so the nested model has to be inlined."""
     schema = _gemini_schema(_Output)
     array = schema["properties"]["items"]
     element = array["items"]
@@ -55,7 +45,6 @@ def test_schema_inlines_the_definitions():
 
 
 def test_schema_marks_every_property_required():
-    """Gemini rejects a property that is not in ``required``."""
     schema = _gemini_schema(_Output)
     assert set(schema["required"]) == set(schema["properties"])
     assert "items" in schema["required"]
@@ -85,7 +74,6 @@ def test_the_judge_is_gemini_by_default():
 
 
 def test_the_local_judge_is_still_selectable():
-    """Kept as the baseline for measuring the self-judging bias."""
     judge = build_the_judge("local")
     assert not isinstance(judge, GeminiJudgeLLM)
 
@@ -100,13 +88,11 @@ def test_an_unknown_judge_provider_is_rejected():
 
 
 def test_the_embeddings_follow_the_judge():
-    """A Gemini judge must not score against the local embedding space."""
     embeddings = build_the_embeddings("gemini")
     assert isinstance(embeddings, GeminiEmbeddings)
 
 
 def test_the_daily_quota_is_told_apart_from_a_rate_limit():
-    """The daily cap resets in hours - retrying for minutes cannot help."""
     daily = (
         "You exceeded your current quota. Quota exceeded for metric: "
         "generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, "
@@ -129,7 +115,6 @@ def test_the_quota_reset_hint_reads_the_reset_time():
 
 
 def test_the_retry_hint_reads_the_wait_the_api_asked_for():
-    """A per-minute cap says "29s" - waiting that long beats any backoff."""
     assert _retry_after_seconds("Please retry in 29.200490386s.") == pytest.approx(
         29.2, rel=1e-4
     )

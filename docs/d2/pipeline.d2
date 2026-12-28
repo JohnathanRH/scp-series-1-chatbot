@@ -1,12 +1,5 @@
-# SCP Foundation RAG - end-to-end naive RAG pipeline
-# Render:  d2 docs/d2/pipeline.d2  ->  out.svg
-#   or:  d2 --layout=elk docs/d2/pipeline.d2 docs/d2/pipeline.svg
-
 direction: down
 
-# ------------------------------------------------------------------
-# Phase 1 : ingest (offline, one-off, ~4h on CPU, resumable)
-# ------------------------------------------------------------------
 ingest: "PHASE 1  -  INGEST  (offline, resumable)" {
   style.fill: "#f8fafc"
   style.stroke: "#94a3b8"
@@ -77,9 +70,6 @@ ingest: "PHASE 1  -  INGEST  (offline, resumable)" {
   embed -> faiss: "vectors"
 }
 
-# ------------------------------------------------------------------
-# Phase 2 : query (online, per question)
-# ------------------------------------------------------------------
 query: "PHASE 2  -  QUERY  (per question)" {
   style.fill: "#f8fafc"
   style.stroke: "#94a3b8"
@@ -166,9 +156,6 @@ query: "PHASE 2  -  QUERY  (per question)" {
   llm -> answer
 }
 
-# ------------------------------------------------------------------
-# Phase 3 : evaluation (offline, drives the tuning)
-# ------------------------------------------------------------------
 eval: "PHASE 3  -  EVAL  (offline)" {
   style.fill: "#f8fafc"
   style.stroke: "#94a3b8"
@@ -196,7 +183,6 @@ eval: "PHASE 3  -  EVAL  (offline)" {
   metrics -> tune
 }
 
-# cross-phase edges
 ingest.faiss -> query.vsearch: "loaded at startup"
 ingest.bm25 -> query.lsearch: "loaded at startup"
 ingest.txt -> query.fastpath: "manifest lookup"

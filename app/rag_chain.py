@@ -1,12 +1,3 @@
-"""Retrieval -> prompt -> generation.
-
-The generation model is a reasoning model: it emits a thinking trace before the
-answer. That trace is surfaced as a separate stream so the CLI can show it as
-progress instead of leaving the user staring at a blank screen for minutes.
-
-See docs/DESIGN.md section 5.
-"""
-
 from dataclasses import dataclass
 from typing import Iterator
 
@@ -61,16 +52,12 @@ class RagChain:
             temperature=temperature,
             max_tokens=max_tokens,
             streaming=True,
-            # "none" turns off Qwen3.5's thinking trace. It is the difference
-            # between a ~1 minute answer and a ~5 minute one.
             reasoning_effort=REASONING_EFFORT or None,
         )
         self._answer_cache: dict[tuple, Answer] = {}
 
-    # ------------------------------------------------------------- prompt
     @staticmethod
     def build_context(parents: list[RetrievedParent]) -> str:
-        """Label each block with its header, so the model can cite it."""
         blocks = []
         for item in parents:
             blocks.append(f"[{item.header}]\n{item.text}")
@@ -85,9 +72,7 @@ class RagChain:
         )
         return [SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=human)]
 
-    # ------------------------------------------------------------- answer
     def stream(self, question: str) -> Iterator[tuple[str, str]]:
-        """Yield ('thinking'|'answer'|'sources', text) chunks."""
         parents, diagnostics = self.retriever.retrieve(question, self.top_parents)
         if not parents:
             yield "answer", "I don't know."
@@ -117,8 +102,6 @@ class RagChain:
                 yield "answer", chunk.content
 
         if not produced_answer:
-            # The model burned its whole token budget on reasoning and never
-            # emitted an answer. Say so instead of printing nothing.
             message = "\n[no answer produced - the model ran out of tokens]"
             answer_parts.append(message)
             yield "answer", message
@@ -132,7 +115,6 @@ class RagChain:
         yield "sources", [item.header for item in parents]
 
     def answer(self, question: str) -> Answer:
-        """Non-streaming answer (used by the eval harness)."""
         parents, diagnostics = self.retriever.retrieve(question, self.top_parents)
         cache_key = (question, tuple(item.parent.parent_id for item in parents))
         if cache_key in self._answer_cache:

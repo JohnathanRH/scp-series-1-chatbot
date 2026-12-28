@@ -1,12 +1,3 @@
-"""Small-to-big chunking.
-
-Parent = one wiki section, size capped. This is the unit handed to the LLM.
-Child  = ~250 word window inside a parent, with overlap. This is the unit that
-         is embedded and scored.
-
-See docs/DESIGN.md section 3.
-"""
-
 import re
 
 from app.config import CHILD_OVERLAP_WORDS, CHILD_WORDS, PARENT_MAX_WORDS
@@ -20,7 +11,6 @@ def _word_count(text: str) -> int:
 
 
 def _sentence_ends(text: str) -> list[int]:
-    """Word offsets just after each sentence boundary."""
     ends: list[int] = []
     offset = 0
     for sentence in _SENTENCE_SPLIT.split(text):
@@ -32,7 +22,6 @@ def _sentence_ends(text: str) -> list[int]:
 def split_into_windows(
     text: str, size: int = CHILD_WORDS, overlap: int = CHILD_OVERLAP_WORDS
 ) -> list[tuple[int, int]]:
-    """Return (start_word, end_word) windows, aligned to sentence boundaries."""
     words = text.split()
     total = len(words)
     if total == 0:
@@ -47,8 +36,6 @@ def split_into_windows(
     while start < total:
         end = min(start + size, total)
         if end < total:
-            # Snap the cut to a sentence boundary when one is reasonably close,
-            # so a chunk does not end mid-sentence.
             candidates = [e for e in ends if start + size // 2 < e <= end]
             if candidates:
                 end = max(candidates)
@@ -64,7 +51,6 @@ def split_into_windows(
 
 
 def build_header(scp_id: str, title: str, object_class: str, section: str) -> str:
-    """The header prepended to every embedded chunk and every prompt block."""
     name = f"{scp_id} - {title}" if title else scp_id
     parts = [name]
     if object_class:
@@ -74,7 +60,6 @@ def build_header(scp_id: str, title: str, object_class: str, section: str) -> st
 
 
 def entry_to_parents(entry: Entry, max_words: int = PARENT_MAX_WORDS) -> list[Parent]:
-    """Split an entry into size-capped parents, one per wiki section."""
     parents: list[Parent] = []
     seen: dict[str, int] = {}
     for section in entry.sections:
@@ -96,8 +81,6 @@ def entry_to_parents(entry: Entry, max_words: int = PARENT_MAX_WORDS) -> list[Pa
             text = text.strip()
             if not text:
                 continue
-            # Some entries repeat a section label (a second "Description", a
-            # second "Addendum"), so parent ids have to stay unique.
             occurrence = seen.get(name, 0) + 1
             seen[name] = occurrence
             parent_id = f"{entry.scp_id}::{name}"
@@ -125,7 +108,6 @@ def parents_to_children(
     size: int = CHILD_WORDS,
     overlap: int = CHILD_OVERLAP_WORDS,
 ) -> list[Child]:
-    """Cut every parent into overlapping child chunks."""
     children: list[Child] = []
     for parent in parents:
         for start, end in split_into_windows(parent.text, size=size, overlap=overlap):

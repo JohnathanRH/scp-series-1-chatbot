@@ -1,21 +1,16 @@
-"""RAGAS helpers: references, abstention detection, question selection.
-
-These need no model and no index, so they run in a second.
-"""
-
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.models import Entry, Section  # noqa: E402
-from app.ragas_eval import (  # noqa: E402
+from app.models import Entry, Section
+from app.ragas_eval import (
     RagSample,
     build_reference,
     is_abstention,
 )
-from scripts.run_eval import load_questions  # noqa: E402
-from scripts.run_ragas import _usable, select_questions  # noqa: E402
+from scripts.run_eval import load_questions
+from scripts.run_ragas import _usable, select_questions
 
 
 def make_entry(scp_id="SCP-002", object_class="Euclid"):
@@ -55,12 +50,6 @@ def test_reference_for_an_object_class_question():
 
 
 def test_reference_for_a_cross_entry_object_class_question():
-    """A comparison question is not type "object_class", but it still needs one.
-
-    Without this the reference falls back to a bare word - the object class
-    with no sentence around it - which the context-recall metric then scores
-    against the retrieved text, where the class never appears.
-    """
     question = {
         "q": "Compare the object classes of SCP-002 and SCP-096.",
         "type": "cross_entry",
@@ -72,7 +61,6 @@ def test_reference_for_a_cross_entry_object_class_question():
 
 
 def test_an_addendum_is_found_under_its_numbered_name():
-    """The wiki calls them "Addendum A", "Addendum 100-A", "Addendum SCP-999-A"."""
     entry = make_entry()
     entry.sections.append(Section(name="Addendum 100-A", text="A note on the door."))
     question = {
@@ -93,7 +81,6 @@ def test_reference_comes_from_the_expected_section():
         "expect_keywords": ["sealed chamber"],
     }
     reference = build_reference(question, make_entry())
-    # The containment section, not the description.
     assert "sealed chamber" in reference
     assert "tumorous" not in reference
 
@@ -104,7 +91,6 @@ def test_reference_is_empty_without_an_entry():
 
 
 def test_a_cached_reference_is_rebuilt_not_reused():
-    """A stale cached reference would score the run against the wrong thing."""
     from scripts.run_ragas import refresh_references
 
     sample = RagSample(
@@ -121,13 +107,6 @@ def test_a_cached_reference_is_rebuilt_not_reused():
 
 
 def test_a_cached_context_is_rebuilt_with_its_label():
-    """The judge has to see the label the model was given.
-
-    The prompt hands the model "[header]\\ntext" and asks it to cite the
-    label. Judging the bare text makes the judge unable to tell an Addendum
-    from a Description, and punishes the model for saying which section it
-    read.
-    """
     from scripts.run_ragas import refresh_contexts
 
     class FakeParent:
@@ -173,10 +152,8 @@ def test_select_questions_is_stratified():
     questions = load_questions()
     chosen = select_questions(questions, 1)
     kinds = [question["type"] for question in chosen]
-    # One question per type, no type twice.
     assert len(kinds) == len(set(kinds))
     assert set(kinds) == {question["type"] for question in questions}
-    # The chosen questions are the first of their type.
     for question in chosen:
         first = next(q for q in questions if q["type"] == question["type"])
         assert question == first

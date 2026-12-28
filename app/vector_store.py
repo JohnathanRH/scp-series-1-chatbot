@@ -1,14 +1,3 @@
-"""The persisted index: a FAISS vector index, a BM25 index and the chunks.
-
-Layout in data/index/:
-    vectors.npy        float32 [n_chunks, dim], L2-normalised
-    faiss.index        IndexFlatIP over those vectors (== cosine)
-    chunks.pkl         the child chunks, in vector order
-    parents.pkl        the parent sections, keyed by parent_id
-    bm25.pkl           the BM25Okapi index over the child chunks
-    meta.json          counts, config and build metadata
-"""
-
 import hashlib
 import json
 import pickle
@@ -44,18 +33,11 @@ def _embed_with_retry(
     attempts: int = 10,
     max_wait: int = 60,
 ) -> list[list[float]]:
-    """Embed a batch, retrying if the local server hiccups.
-
-    A multi-hour build should not die because the embedding server was
-    restarted underneath it, so this waits out roughly ten minutes of
-    downtime before giving up. The checkpoint means a crash is recoverable,
-    but a retry is cheaper.
-    """
     last_error: Exception | None = None
     for attempt in range(attempts):
         try:
             return embeddings.embed_documents(texts)
-        except Exception as error:  # network hiccup / server restart
+        except Exception as error:
             last_error = error
             if attempt == attempts - 1:
                 break
@@ -70,7 +52,6 @@ def _embed_with_retry(
 
 
 class VectorStore:
-    """Holds both indexes plus the chunk/parent payloads."""
 
     def __init__(
         self,
@@ -93,15 +74,8 @@ class VectorStore:
         for parent in parents:
             self.entries_by_scp.setdefault(parent.scp_id, []).append(parent)
 
-    # ------------------------------------------------------------ building
     @staticmethod
     def corpus_fingerprint(chunks: list[Child]) -> str:
-        """A hash of the exact text that is being embedded.
-
-        The resume logic below assumes the chunk list is unchanged - if the
-        corpus was re-parsed the vectors no longer line up with the chunks,
-        so the fingerprint is what makes a stale checkpoint detectable.
-        """
         digest = hashlib.sha256()
         for chunk in chunks:
             digest.update(chunk.chunk_id.encode("utf-8", "ignore"))
@@ -118,7 +92,6 @@ class VectorStore:
         batch_size: int = 16,
         resume: bool = True,
     ) -> np.ndarray:
-        """Embed every chunk, checkpointing so a 3.5 hour build can resume."""
         index_dir.mkdir(parents=True, exist_ok=True)
         vectors_path = index_dir / VECTORS_NAME
         progress_path = index_dir / PROGRESS_NAME
@@ -179,7 +152,6 @@ class VectorStore:
             chunks, embeddings, index_dir=index_dir, batch_size=batch_size, resume=resume
         )
         vectors = normalize(np.asarray(vectors, dtype=np.float32))
-        # Persist the normalised vectors, so vectors.npy matches the index.
         np.save(index_dir / VECTORS_NAME, vectors)
 
         index = faiss.IndexFlatIP(vectors.shape[1])
@@ -204,7 +176,6 @@ class VectorStore:
         print(f"index built: {meta}")
         return cls(index, chunks, parents, bm25, meta, bm25_corpus=corpus)
 
-    # --------------------------------------------------------------- io
     @classmethod
     def load(cls, index_dir: Path = INDEX_DIR) -> "VectorStore":
         index = faiss.read_index(str(index_dir / FAISS_NAME))
@@ -213,7 +184,7 @@ class VectorStore:
         payload = pickle.loads((index_dir / BM25_NAME).read_bytes())
         if isinstance(payload, dict):
             bm25, corpus = payload["bm25"], payload.get("corpus", [])
-        else:  # older single-object format
+        else:
             bm25, corpus = payload, []
         meta_path = index_dir / META_NAME
         meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
@@ -223,10 +194,7 @@ class VectorStore:
     def exists(cls, index_dir: Path = INDEX_DIR) -> bool:
         return (index_dir / FAISS_NAME).exists() and (index_dir / BM25_NAME).exists()
 
-    # ----------------------------------------------------------- search
     def search_vector(self, query_vector: np.ndarray, k: int) -> list[tuple[int, float]]:
-        """Top-k by cosine similarity (the index is inner product over
-        normalised vectors)."""
         vector = np.asarray(query_vector, dtype=np.float32).reshape(1, -1)
         vector = vector / (np.linalg.norm(vector) or 1.0)
         scores, ids = self.index.search(vector, min(k, len(self.chunks)))

@@ -1,18 +1,3 @@
-"""Load parsed SCP entries from disk and turn them into chunks.
-
-The on-disk format is one plain-text file per entry (data/scp/scp-NNN.txt):
-
-    SCP-002: The "Living" Room
-    Source: https://scp-wiki.wikidot.com/scp-002
-    Object Class: Euclid
-
-    ## Special Containment Procedures
-    SCP-002 is to remain connected to a suitable power supply ...
-
-Plain text keeps the corpus human-inspectable and diffable; this module is the
-only thing that needs to understand the format.
-"""
-
 import json
 import re
 from pathlib import Path
@@ -25,7 +10,6 @@ _SECTION_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
 
 
 def write_entry(entry: Entry, path: Path) -> None:
-    """Write one entry to its .txt file."""
     lines = [
         f"{entry.scp_id}: {entry.title}" if entry.title else entry.scp_id,
         f"Source: {entry.url}",
@@ -44,7 +28,6 @@ def write_entry(entry: Entry, path: Path) -> None:
 
 
 def read_entry(path: Path) -> Entry:
-    """Read one entry .txt file back into an :class:`Entry`."""
     raw = path.read_text(encoding="utf-8", errors="ignore")
     head, _, body = raw.partition("\n\n")
 
@@ -81,7 +64,6 @@ def read_entry(path: Path) -> Entry:
 
 
 def load_entries(txt_dir: Path = TXT_DIR) -> list[Entry]:
-    """Load every parsed entry from disk."""
     if not txt_dir.exists():
         return []
     entries = []
@@ -95,7 +77,6 @@ def build_chunks(
     child_words: int | None = None,
     overlap: int | None = None,
 ) -> tuple[list[Parent], list[Child]]:
-    """Turn entries into (parents, children)."""
     parents: list[Parent] = []
     for entry in entries:
         parents.extend(entry_to_parents(entry))
